@@ -32,21 +32,34 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Find Gradle project
+        id: project
+        shell: bash
+        run: |
+          FILE=$(find . -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "ERROR: settings.gradle not found"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Gradle project found: $DIR"
+
       - name: Generate Gradle wrapper
-        working-directory: VolumeBoost
+        working-directory: ${{ steps.project.outputs.dir }}
         run: gradle wrapper --gradle-version 8.13 --distribution-type bin
 
-      - name: Make Gradle wrapper executable
-        working-directory: VolumeBoost
-        run: chmod +x ./gradlew
+      - name: Make wrapper executable
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: chmod +x gradlew
 
       - name: Build debug APK
-        working-directory: VolumeBoost
+        working-directory: ${{ steps.project.outputs.dir }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: VolumeBoost-debug-apk
-          path: VolumeBoost/app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
