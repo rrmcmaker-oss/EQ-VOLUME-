@@ -35,16 +35,16 @@ jobs:
 
       - name: Make Gradle wrapper executable
         working-directory: VolumeBoost
-        run: chmod +x ./gradlew
+        run: chmod +x VolumeBoost/gradlew
 
       - name: Build debug APK
         working-directory: VolumeBoost
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: cd VolumeBoost
+            ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
-        with:
-          name: VolumeBoost-debug-apk
-          path: VolumeBoost/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          with:
+              name: VolumeBoost-APK
+                  path: VolumeBoost/app/build/outputs/apk/debug/*.apk
+            
